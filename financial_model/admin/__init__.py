@@ -8,11 +8,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, status
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel
 
 from financial_model.platform.api import _service
 from financial_model.platform.service import PlatformError, PlatformService, Principal
@@ -195,7 +194,8 @@ async def get_legal_document(key: str, service: PlatformService = Depends(get_ad
 
 
 @admin_router.post("/api/legal")
-async def create_legal_document(request: Request, service: PlatformService = Depends(get_admin_service)):
+async def create_legal_document(request: Request, service: PlatformService = Depends(get_admin_service),
+                                principal: Principal = Depends(get_admin_principal)):
     """Create or update a legal document."""
     if not service.legal_enabled or not service.legal:
         raise HTTPException(status_code=400, detail="Legal documents not enabled")
@@ -488,7 +488,7 @@ async def delete_plan(key: str, service: PlatformService = Depends(get_admin_ser
 async def list_roles(service: PlatformService = Depends(get_admin_service)):
     """List all roles."""
     roles = service.catalog.get("roles") or {}
-    return {"roles": {k: v for k, v in roles.items()}}
+    return {"roles": dict(roles.items())}
 
 
 @admin_router.post("/api/roles")
@@ -963,7 +963,7 @@ async def get_admin_stats(service: PlatformService = Depends(get_admin_service))
 
 # Settings API
 @admin_router.get("/api/settings")
-async def get_settings(service: PlatformService = Depends(get_admin_service)):
+async def get_settings_unreachable(service: PlatformService = Depends(get_admin_service)):
     """Get platform settings (runtime only)."""
     return {
         "secret_key_set": bool(service._configured_secret),
@@ -1031,7 +1031,7 @@ async def get_legal_context(service: PlatformService) -> dict[str, Any]:
         return {"documents": [], "enabled": False}
 
     documents = []
-    for key in service.legal._cache.keys():
+    for key in service.legal._cache.keys():  # noqa: SIM118 - snapshot of keys, as before
         approved = service.legal.get_approved(key)
         latest = service.legal.get_latest(key)
         all_versions = service.legal.get_all_versions(key)
@@ -1345,8 +1345,8 @@ async def get_default_metering_context(service: PlatformService) -> dict[str, An
 
 async def get_infrastructure_context(service: PlatformService) -> dict[str, Any]:
     """Build infrastructure context."""
-    import sys
     import platform
+    import sys
 
     # Get database info from settings
     from financial_model import config_loader
@@ -1650,7 +1650,6 @@ async def update_default_metering(request: Request, service: PlatformService = D
 # Infrastructure
 @admin_router.get("/api/infrastructure/database")
 async def get_database_config(service: PlatformService = Depends(get_admin_service)):
-    import sys
     db_url = str(service.store.db_path) if service.store.db_path else "sqlite:///financial_platform.db"
     return {
         "database_url": db_url,
@@ -1692,7 +1691,7 @@ async def get_storage_paths(service: PlatformService = Depends(get_admin_service
     }
 
 @admin_router.put("/api/infrastructure/storage")
-async def update_storage_paths(request: Request, service: PlatformService = Depends(get_admin_service)):
+async def update_infrastructure_storage_paths(request: Request, service: PlatformService = Depends(get_admin_service)):
     return {"updated": True, "note": "Storage paths require settings.yaml update and restart"}
 
 @admin_router.get("/api/infrastructure/system")
@@ -1711,7 +1710,7 @@ async def get_system_info(service: PlatformService = Depends(get_admin_service))
 # Helper for date formatting in templates
 # ============================================
 
-def formatDate(timestamp: float) -> str:
+def formatDate(timestamp: float) -> str:  # noqa: N802 - name used by the Jinja templates
     """Format timestamp for display."""
     if not timestamp:
         return "—"

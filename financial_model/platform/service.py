@@ -25,9 +25,9 @@ from typing import Any
 from financial_model.platform.billing import BillingEvent, BillingProvider, billing_provider
 from financial_model.platform.catalog import Catalog, Plan, builtin_settings
 from financial_model.platform.email import EmailService, EmailTemplateStore, email_provider
-from financial_model.platform.legal import LegalDocument, LegalStore, validate_legal_content
+from financial_model.platform.legal import LegalDocument, LegalStore
 from financial_model.platform.security import KeyFormat, hash_password, sign_token, verify_password, verify_token
-from financial_model.platform.sso import SSOService, SSOStore, sso_settings_from_config, build_sso_provider
+from financial_model.platform.sso import SSOService, SSOStore
 from financial_model.platform.store import ApiKey, Store, Tenant, User, new_id, open_store
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -161,10 +161,13 @@ class PlatformService:
         features = base.get("features", {})
         storage = base.get("storage", {})
 
+        # --- Admin portal (opt-in: unfinished, see settings.yaml) ---
+        self.admin_portal_enabled = bool(features.get("admin_portal", False))
+
         # --- Legal documents ---
         self.legal_enabled = bool(features.get("legal", True))
         if self.legal_enabled:
-            self.legal = legal_store or LegalStore(storage.get("legal_path", "./legal_documents"))
+            self.legal: LegalStore | None = legal_store or LegalStore(storage.get("legal_path", "./legal_documents"))
             # Template vars now managed via Admin API - use defaults for builtins
             template_vars = {
                 "effective_date": "",
@@ -189,7 +192,7 @@ class PlatformService:
             provider = email_provider({"provider": "console"})
             templates = EmailTemplateStore(storage.get("email_templates_path", "./email_templates"))
             templates.ensure_builtins()
-            self.email = EmailService(
+            self.email: EmailService | None = EmailService(
                 provider=provider,
                 templates=templates,
                 default_from_email="noreply@your-domain.com",
@@ -204,7 +207,7 @@ class PlatformService:
         if self.sso_enabled:
             sso_store = SSOStore(storage.get("sso_providers_path", "./sso_providers"))
             sso_store.ensure_builtins()
-            self.sso = SSOService(sso_store, self)
+            self.sso: SSOService | None = SSOService(sso_store, self)
         else:
             self.sso = None
 
@@ -615,7 +618,7 @@ class PlatformService:
         if tenant_id:
             tenant = self._tenant(tenant_id)
             kind = tenant.kind
-        accepted = {}
+        accepted: dict[str, Any] = {}
         if tenant_id:
             tenant = self._tenant(tenant_id)
             accepted = tenant.metadata.get("legal_accepted", {}) if tenant.metadata else {}

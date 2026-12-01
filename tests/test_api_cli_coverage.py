@@ -25,8 +25,8 @@ cfg = config_loader.get_config(builtin=config_loader._BUILTIN_DEFAULTS)
 cfg.setdefault("platform", {})["enabled"] = False
 client = TestClient(create_app(cfg))
 click_app = cli_app
-from financial_model.core.model import ModelResult
-from financial_model.core.period import Period, PeriodIndex, PeriodType
+from financial_model.core.model import ModelResult  # noqa: E402
+from financial_model.core.period import Period, PeriodIndex, PeriodType  # noqa: E402
 
 
 class TestAPIExceptionHandlers:

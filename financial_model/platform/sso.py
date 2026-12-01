@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import abc
 import base64
-import hashlib
-import hmac
 import json
 import secrets
 import time
@@ -21,12 +19,10 @@ import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, cast
 from urllib.parse import urlencode
 
 import yaml
-
-from financial_model.utils.plugins import discover
 
 
 @dataclass(frozen=True)
@@ -232,7 +228,7 @@ class OIDCProvider(SSOProviderBase):
             family_name=userinfo.get("family_name"),
             picture=userinfo.get("picture"),
             email_verified=userinfo.get("email_verified", False),
-            groups=userinfo.get("groups", userinfo.get("cognito:groups", [])),
+            groups=cast("list[str]", userinfo.get("groups", userinfo.get("cognito:groups", []))),
             roles=userinfo.get("roles", []),
             raw=userinfo,
         )
@@ -312,7 +308,7 @@ def build_sso_provider(provider: SSOProvider) -> SSOProviderBase:
 class SSOStore:
     """File-based storage for SSO provider configurations."""
 
-    BUILTIN_PROVIDERS = {
+    BUILTIN_PROVIDERS: ClassVar[dict[str, dict[str, Any]]] = {
         "google": {
             "name": "Google",
             "type": "oidc",
@@ -427,7 +423,7 @@ class SSOStore:
                          enabled: bool = True, auto_provision: bool = True,
                          default_role: str = "member", default_account_kind: str = "organization",
                          default_plan: str = "free", domain_hints: list[str] | None = None) -> SSOProvider:
-        existing = self._cache.get(key)
+        _existing = self._cache.get(key)  # TODO: unused - intended for version checks?
         provider = SSOProvider.create(
             key=key,
             name=name,
