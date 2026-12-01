@@ -433,7 +433,7 @@ async def sso_callback(code: str, state: str, request: Request) -> dict[str, Any
 async def sso_logout(request: Request) -> dict[str, Any]:
     """Initiate SSO logout."""
     service = _service(request)
-    who = principal(request)
+    principal(request)  # rejects signed-out callers
     # Get provider from query params or use first enabled
     provider_key = request.query_params.get("provider")
     redirect_uri = request.query_params.get("redirect_uri")

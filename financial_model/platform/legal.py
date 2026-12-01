@@ -16,8 +16,6 @@ from typing import Any
 
 import yaml
 
-from financial_model.platform.catalog import CatalogError
-
 
 @dataclass(frozen=True)
 class LegalDocument:

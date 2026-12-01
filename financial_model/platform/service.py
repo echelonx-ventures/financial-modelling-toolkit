@@ -25,9 +25,9 @@ from typing import Any
 from financial_model.platform.billing import BillingEvent, BillingProvider, billing_provider
 from financial_model.platform.catalog import Catalog, Plan, builtin_settings
 from financial_model.platform.email import EmailService, EmailTemplateStore, email_provider
-from financial_model.platform.legal import LegalDocument, LegalStore, validate_legal_content
+from financial_model.platform.legal import LegalDocument, LegalStore
 from financial_model.platform.security import KeyFormat, hash_password, sign_token, verify_password, verify_token
-from financial_model.platform.sso import SSOService, SSOStore, sso_settings_from_config, build_sso_provider
+from financial_model.platform.sso import SSOService, SSOStore
 from financial_model.platform.store import ApiKey, Store, Tenant, User, new_id, open_store
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")

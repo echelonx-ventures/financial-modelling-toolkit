@@ -9,10 +9,8 @@ Templates are stored as versioned files alongside legal documents.
 from __future__ import annotations
 
 import abc
-import re
 import smtplib
 import ssl
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -170,7 +168,7 @@ class SendGridEmailProvider(EmailProvider):
 
     def send(self, to: str, subject: str, text_body: str, html_body: str | None = None,
              from_email: str | None = None, from_name: str | None = None) -> bool:
-        api_key = str(self.setting("api_key"))
+        _api_key = str(self.setting("api_key"))  # TODO: unused here - check the provider call sends it
         from_email = from_email or str(self.setting("from_email"))
         from_name = from_name or self.settings.get("from_name", "")
 
@@ -261,7 +259,7 @@ class ConsoleEmailProvider(EmailProvider):
     def send(self, to: str, subject: str, text_body: str, html_body: str | None = None,
              from_email: str | None = None, from_name: str | None = None) -> bool:
         print(f"\n{'='*60}")
-        print(f"EMAIL (console provider)")
+        print("EMAIL (console provider)")
         print(f"To: {to}")
         print(f"From: {from_name or ''} <{from_email or 'noreply@localhost'}>")
         print(f"Subject: {subject}")
@@ -519,7 +517,7 @@ The {{platform_name}} Team
     def create_or_update(self, key: str, name: str, subject: str, text_body: str,
                          html_body: str | None = None, required_vars: list[str] | None = None,
                          version: str | None = None) -> EmailTemplate:
-        existing = self._cache.get(key)
+        _existing = self._cache.get(key)  # TODO: unused - intended for version checks?
         template = EmailTemplate.create(
             key=key,
             name=name,

@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import abc
 import base64
-import hashlib
-import hmac
 import json
 import secrets
 import time
@@ -25,8 +23,6 @@ from typing import Any
 from urllib.parse import urlencode
 
 import yaml
-
-from financial_model.utils.plugins import discover
 
 
 @dataclass(frozen=True)
@@ -427,7 +423,7 @@ class SSOStore:
                          enabled: bool = True, auto_provision: bool = True,
                          default_role: str = "member", default_account_kind: str = "organization",
                          default_plan: str = "free", domain_hints: list[str] | None = None) -> SSOProvider:
-        existing = self._cache.get(key)
+        _existing = self._cache.get(key)  # TODO: unused - intended for version checks?
         provider = SSOProvider.create(
             key=key,
             name=name,
