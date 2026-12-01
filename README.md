@@ -249,3 +249,7 @@ See `docs/` (or `mkdocs serve`) for the full conventions and per-model mechanics
 ## License
 
 MIT
+
+## Maintainer
+
+Conceived, specified and maintained by **Bipin Kumar** ([github.com/bipinkumar09](https://github.com/bipinkumar09)) at [Echelonx Ventures](https://github.com/echelonx-ventures).
