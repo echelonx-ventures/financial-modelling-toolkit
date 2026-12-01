@@ -547,6 +547,7 @@ def install_platform(application: FastAPI, model_router: APIRouter, service: Pla
     application.include_router(v1, dependencies=[Depends(guard)])
     application.include_router(model_router, dependencies=[Depends(guard)])
 
-    # Install admin portal
-    from financial_model.admin import install_admin_portal
-    install_admin_portal(application)
+    # Admin portal is opt-in (features.admin_portal): unfinished, and its /admin/api routes are not behind sign-in yet
+    if service.admin_portal_enabled:
+        from financial_model.admin import install_admin_portal
+        install_admin_portal(application)

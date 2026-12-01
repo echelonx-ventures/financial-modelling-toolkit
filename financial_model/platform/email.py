@@ -17,7 +17,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from email.message import EmailMessage
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml
 
@@ -172,7 +172,7 @@ class SendGridEmailProvider(EmailProvider):
         from_email = from_email or str(self.setting("from_email"))
         from_name = from_name or self.settings.get("from_name", "")
 
-        payload = {
+        payload: dict[str, Any] = {
             "personalizations": [{
                 "to": [{"email": to}],
                 "subject": subject,
@@ -275,7 +275,7 @@ class ConsoleEmailProvider(EmailProvider):
 class EmailTemplateStore:
     """File-based storage for email templates."""
 
-    BUILTIN_TEMPLATES = {
+    BUILTIN_TEMPLATES: ClassVar[dict[str, dict[str, Any]]] = {
         "verify_email": {
             "name": "Email Verification",
             "subject": "Verify your email for {{platform_name}}",

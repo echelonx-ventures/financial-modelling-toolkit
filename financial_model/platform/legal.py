@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml
 
@@ -101,7 +101,7 @@ class LegalStore:
     containing all versions. This keeps it simple, auditable, and git-friendly.
     """
 
-    BUILTIN_DOCS = {
+    BUILTIN_DOCS: ClassVar[dict[str, dict[str, Any]]] = {
         "tos": {
             "name": "Terms of Service",
             "required": True,
@@ -569,7 +569,7 @@ By using the Platform, you acknowledge that you have read, understood, and agree
     def get_acceptance_status(self, account_kind: str, accepted_versions: dict[str, str]) -> dict[str, Any]:
         """Check which required documents have been accepted."""
         required = self.get_required_for_kind(account_kind)
-        result = {
+        result: dict[str, Any] = {
             "all_accepted": True,
             "documents": [],
         }

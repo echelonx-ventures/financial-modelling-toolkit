@@ -45,6 +45,8 @@ login_throttle:
 # Detailed config for each is managed via Admin Portal API
 # ------------------------------------------------------------------
 features:
+  # Admin portal (/admin): unfinished and its API is not yet behind sign-in, so it is off unless enabled here.
+  admin_portal: false
   legal: true
   email: true
   sso: false

@@ -236,7 +236,7 @@ def get_config(
             resolved_config_path = Path(env_path)
         else:
             paths = [p for p in _DEFAULT_SETTINGS_FILES if p.exists()]
-            resolved_config_path = paths[0] if paths else None
+            resolved_config_path = Path(paths[0]) if paths else None
     elif isinstance(yaml_paths, (str, Path)):
         paths = [yaml_paths]
         resolved_config_path = Path(yaml_paths)

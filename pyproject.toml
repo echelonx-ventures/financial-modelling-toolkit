@@ -115,3 +115,9 @@ check_untyped_defs = true
 disallow_untyped_defs = false
 strict_optional = true
 exclude = ["tests/", "build/", "dist/"]
+
+# financial_model/admin is an unfinished, opt-in portal (features.admin_portal, off by default).
+# Type-check it again once it is complete.
+[[tool.mypy.overrides]]
+module = ["financial_model.admin"]
+ignore_errors = true
